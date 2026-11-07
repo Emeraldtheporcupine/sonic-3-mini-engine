@@ -24,6 +24,7 @@ function StateMachine () {
     lookUpLeft = createFlipped(assets.animation`SLookUpR`)
     superIdleLeft = createFlipped(assets.animation`SSuperStand`)
     superLookUpLeft = createFlipped(assets.animation`SSuperLookUp`)
+    superCrouchLeft = createFlipped(assets.animation`SSuperCrouch`)
     superSprintLeft = createFlipped(assets.animation`SSuperSprint`)
     skidLeft = createFlipped(assets.animation`SSkidR`)
     characterAnimations.loopFrames(
@@ -142,6 +143,18 @@ function StateMachine () {
     )
     characterAnimations.loopFrames(
     sonicOverlay,
+    assets.animation`SSuperCrouch`,
+    100,
+    characterAnimations.rule(Predicate.NotMoving, Predicate.FacingRight, Predicate.FacingDown, Predicate.HittingWallRight)
+    )
+    characterAnimations.loopFrames(
+    sonicOverlay,
+    superCrouchLeft,
+    100,
+    characterAnimations.rule(Predicate.NotMoving, Predicate.FacingLeft, Predicate.FacingDown, Predicate.HittingWallLeft)
+    )
+    characterAnimations.loopFrames(
+    sonicOverlay,
     assets.animation`SSuperSprint`,
     100,
     characterAnimations.rule(Predicate.MovingRight, Predicate.FacingRight, Predicate.Moving)
@@ -231,7 +244,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
                 Rolling = false
                 sonicHitbox.vy = -425
                 music.play(music.createSoundEffect(WaveShape.Square, 642, 2015, 255, 0, 300, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
-            } else if (InstaUp == false) {
+            } else if (InstaUp == false && jumping) {
                 if (info.score() >= 50) {
                     if (!(sonicSuperForm)) {
                         superForm()
@@ -248,7 +261,16 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
                     timer.after(250, function () {
                         sprites.destroy(InstaShield)
                     })
-                    music.play(music.createSoundEffect(WaveShape.Noise, 3520, 3748, 255, 0, 100, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
+                    music.play(music.createSoundEffect(
+                    WaveShape.Noise,
+                    5000,
+                    7500,
+                    255,
+                    0,
+                    100,
+                    SoundExpressionEffect.None,
+                    InterpolationCurve.Linear
+                    ), music.PlaybackMode.InBackground)
                 }
             }
         } else {
@@ -332,9 +354,9 @@ function sonicStateMachine () {
             if (Math.abs(sonicHitbox.vx) < 10 && Math.abs(sonicHitbox.vx) >= 0) {
                 if (controller.down.isPressed()) {
                     if (Direction == 1) {
-                        tempSonicState = characterAnimations.rule(Predicate.NotMoving, Predicate.FacingRight, Predicate.FacingDown)
+                        tempSonicState = characterAnimations.rule(Predicate.NotMoving, Predicate.FacingRight, Predicate.FacingDown, Predicate.HittingWallRight)
                     } else if (Direction == -1) {
-                        tempSonicState = characterAnimations.rule(Predicate.NotMoving, Predicate.FacingLeft, Predicate.FacingDown)
+                        tempSonicState = characterAnimations.rule(Predicate.NotMoving, Predicate.FacingLeft, Predicate.FacingDown, Predicate.HittingWallLeft)
                     }
                     if (SpindashMultiplier == 1) {
                         cameraPlusY = -5
@@ -651,6 +673,7 @@ let tempImage: Image = null
 let tempList: Image[] = []
 let skidLeft: Image[] = []
 let superSprintLeft: Image[] = []
+let superCrouchLeft: Image[] = []
 let superLookUpLeft: Image[] = []
 let superIdleLeft: Image[] = []
 let lookUpLeft: Image[] = []
