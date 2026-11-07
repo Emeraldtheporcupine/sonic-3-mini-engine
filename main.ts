@@ -210,9 +210,6 @@ scene.onHitWall(SpriteKind.DropRing, function (sprite, location) {
         sprite.vx = sprite.vx * -1
     }
 })
-controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
-	
-})
 function PlayerHurt (enemyX: number) {
     if (Hurt == false) {
         Hurt = true
@@ -257,9 +254,13 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
         } else {
             if (sonicHitbox.vy == 0) {
                 music.play(music.createSoundEffect(WaveShape.Noise, 1479, 3100, 255, 0, 200, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
-                SpindashMultiplier = SpindashMultiplier * 1.5
-                if (SpindashMultiplier > 15) {
-                    SpindashMultiplier = 15
+                if (sonicSuperForm) {
+                    SpindashMultiplier = SpindashMultiplier * 2.5
+                } else {
+                    SpindashMultiplier = SpindashMultiplier * 1.5
+                    if (SpindashMultiplier > 15) {
+                        SpindashMultiplier = 15
+                    }
                 }
             }
         }
