@@ -66,7 +66,7 @@ function StateMachine () {
     characterAnimations.loopFrames(
     sonicOverlay,
     assets.animation`SRoll_Jump`,
-    75,
+    50,
     characterAnimations.rule(Predicate.MovingUp)
     )
     characterAnimations.loopFrames(
@@ -897,7 +897,6 @@ game.onUpdate(function () {
     } else {
         for (let slopeSprite2 of sprites.allOfKind(SpriteKind.Slope)) {
             if (sonicHitbox.overlapsWith(slopeSprite2)) {
-                console.log("hello")
                 sonicHitbox.ay = 0
                 sonicHitbox.vy = 0
                 jumping = false
