@@ -308,6 +308,41 @@ controller.down.onEvent(ControllerButtonEvent.Released, function () {
         music.play(music.createSoundEffect(WaveShape.Noise, 2388, 5000, 255, 0, 1000, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
     }
 })
+controller.left.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (PlayerControl && sonicSuperForm) {
+        boomSprite = sprites.create(img`
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            `, SpriteKind.animOverlay)
+        boomSprite.setPosition(sonicHitbox.x, sonicHitbox.y + 4)
+        if (sonicHitbox.vx <= 200) {
+            scene.cameraShake(6, 100)
+            animation.runImageAnimation(
+            boomSprite,
+            createFlipped(assets.animation`sonicBoom`),
+            50,
+            false
+            )
+        }
+        timer.after(assets.animation`sonicBoom`.length * 50, function () {
+            sprites.destroy(boomSprite)
+        })
+    }
+})
 function sonicStateMachine () {
     cameraPlusY = 0
     if (sonicHitbox.vy == 0 && (!(Rolling) && !(jumping))) {
@@ -427,6 +462,41 @@ function SetHandlePosition (CenterX: number, CenterY: number, Handle: Sprite) {
     }
     BallCurrentRadi += BallVelocity
 }
+controller.right.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (PlayerControl && sonicSuperForm) {
+        boomSprite = sprites.create(img`
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            `, SpriteKind.animOverlay)
+        boomSprite.setPosition(sonicHitbox.x, sonicHitbox.y + 4)
+        if (sonicHitbox.vx >= -200) {
+            scene.cameraShake(6, 100)
+            animation.runImageAnimation(
+            boomSprite,
+            assets.animation`sonicBoom`,
+            50,
+            false
+            )
+        }
+        timer.after(assets.animation`sonicBoom`.length * 50, function () {
+            sprites.destroy(boomSprite)
+        })
+    }
+})
 function superForm () {
     if (sonicHitbox.vy != 0 && !(sonicSuperForm)) {
         sonicSuperForm = true
@@ -663,6 +733,7 @@ let BallCurrentRadi = 0
 let Radius = 0
 let sparkles: Sprite = null
 let tempSonicState = 0
+let boomSprite: Sprite = null
 let InstaShield: Sprite = null
 let jumping = false
 let InstaUp = false
