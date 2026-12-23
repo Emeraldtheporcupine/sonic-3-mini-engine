@@ -250,27 +250,29 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
                         superForm()
                     }
                 } else {
-                    InstaUp = true
-                    InstaShield = sprites.create(assets.image`blank_32-32`, SpriteKind.Attack)
-                    animation.runImageAnimation(
-                    InstaShield,
-                    assets.animation`InstaShield`,
-                    50,
-                    false
-                    )
-                    timer.after(250, function () {
-                        sprites.destroy(InstaShield)
-                    })
-                    music.play(music.createSoundEffect(
-                    WaveShape.Noise,
-                    5000,
-                    7500,
-                    255,
-                    0,
-                    100,
-                    SoundExpressionEffect.None,
-                    InterpolationCurve.Linear
-                    ), music.PlaybackMode.InBackground)
+                    if (!(sonicSuperForm)) {
+                        InstaUp = true
+                        InstaShield = sprites.create(assets.image`blank_32-32`, SpriteKind.Attack)
+                        animation.runImageAnimation(
+                        InstaShield,
+                        assets.animation`InstaShield`,
+                        50,
+                        false
+                        )
+                        timer.after(250, function () {
+                            sprites.destroy(InstaShield)
+                        })
+                        music.play(music.createSoundEffect(
+                        WaveShape.Noise,
+                        5000,
+                        7500,
+                        255,
+                        0,
+                        100,
+                        SoundExpressionEffect.None,
+                        InterpolationCurve.Linear
+                        ), music.PlaybackMode.InBackground)
+                    }
                 }
             }
         } else {
@@ -722,6 +724,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.YellowLeftSpring, function (spri
         Rolling = false
     })
 })
+let secondCounter = 0
 let WaitTimer = 0
 let Gibblets: Sprite[] = []
 let AmountOfRings = 0
@@ -1047,8 +1050,21 @@ game.onUpdateInterval(200, function () {
             superFlash = color.parseColorString("#fcfc91")
             superFlashsecond = color.parseColorString("#cccc00")
         }
+        secondCounter += 1
         color.setColor(6, superFlash)
         color.setColor(8, superFlashsecond)
+        if (secondCounter == 5) {
+            secondCounter = 0
+            info.changeScoreBy(-1)
+            if (info.score() < 1) {
+                sonicSuperForm = false
+                info.setScore(0)
+                music.stopAllSounds()
+                if (levelNumber == 1) {
+                    music.play(music.createSong(assets.song`Sky-High Isle Act 1`), music.PlaybackMode.LoopingInBackground)
+                }
+            }
+        }
     } else {
         color.setColor(6, color.parseColorString("#0040FF"))
         color.setColor(8, color.parseColorString("#00348F"))
