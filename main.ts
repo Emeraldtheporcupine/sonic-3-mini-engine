@@ -26,7 +26,6 @@ function StateMachine () {
     superLookUpLeft = createFlipped(assets.animation`SSuperLookUp`)
     superCrouchLeft = createFlipped(assets.animation`SSuperCrouch`)
     superSprintLeft = createFlipped(assets.animation`SSuperSprint`)
-    skidLeft = createFlipped(assets.animation`SSkidR`)
     characterAnimations.loopFrames(
     sonicOverlay,
     assets.animation`SStandR`,
@@ -165,18 +164,6 @@ function StateMachine () {
     100,
     characterAnimations.rule(Predicate.MovingLeft, Predicate.FacingLeft, Predicate.Moving)
     )
-    characterAnimations.loopFrames(
-    sonicOverlay,
-    assets.animation`SSkidR`,
-    200,
-    characterAnimations.rule(Predicate.FacingRight, Predicate.MovingLeft, Predicate.Moving)
-    )
-    characterAnimations.loopFrames(
-    sonicOverlay,
-    skidLeft,
-    200,
-    characterAnimations.rule(Predicate.FacingLeft, Predicate.MovingRight, Predicate.Moving)
-    )
 }
 function createFlipped (anim: Image[]) {
     tempList = []
@@ -236,54 +223,56 @@ function PlayerHurt (enemyX: number) {
     }
 }
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (PlayerControl == true) {
-        if (!(controller.down.isPressed())) {
-            if (sonicHitbox.vy == 0) {
-                jumping = true
-                SpindashMultiplier = 1
-                Rolling = false
-                sonicHitbox.vy = -425
-                music.play(music.createSoundEffect(WaveShape.Square, 642, 2015, 255, 0, 300, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
-            } else if (InstaUp == false && jumping) {
-                if (info.score() >= 50) {
-                    if (!(sonicSuperForm)) {
-                        superForm()
-                    }
-                } else {
-                    if (!(sonicSuperForm)) {
-                        InstaUp = true
-                        InstaShield = sprites.create(assets.image`blank_32-32`, SpriteKind.Attack)
-                        animation.runImageAnimation(
-                        InstaShield,
-                        assets.animation`InstaShield`,
-                        50,
-                        false
-                        )
-                        timer.after(250, function () {
-                            sprites.destroy(InstaShield)
-                        })
-                        music.play(music.createSoundEffect(
-                        WaveShape.Noise,
-                        5000,
-                        7500,
-                        255,
-                        0,
-                        100,
-                        SoundExpressionEffect.None,
-                        InterpolationCurve.Linear
-                        ), music.PlaybackMode.InBackground)
+    if (!(titleScreen)) {
+        if (PlayerControl == true) {
+            if (!(controller.down.isPressed())) {
+                if (sonicHitbox.vy == 0) {
+                    jumping = true
+                    SpindashMultiplier = 1
+                    Rolling = false
+                    sonicHitbox.vy = -425
+                    music.play(music.createSoundEffect(WaveShape.Square, 642, 2015, 255, 0, 300, SoundExpressionEffect.None, InterpolationCurve.Linear), music.PlaybackMode.InBackground)
+                } else if (InstaUp == false && jumping) {
+                    if (info.score() >= 50) {
+                        if (!(sonicSuperForm)) {
+                            superForm()
+                        }
+                    } else {
+                        if (!(sonicSuperForm)) {
+                            InstaUp = true
+                            InstaShield = sprites.create(assets.image`blank_32-32`, SpriteKind.Attack)
+                            animation.runImageAnimation(
+                            InstaShield,
+                            assets.animation`InstaShield`,
+                            50,
+                            false
+                            )
+                            timer.after(250, function () {
+                                sprites.destroy(InstaShield)
+                            })
+                            music.play(music.createSoundEffect(
+                            WaveShape.Noise,
+                            5000,
+                            7500,
+                            255,
+                            0,
+                            100,
+                            SoundExpressionEffect.None,
+                            InterpolationCurve.Linear
+                            ), music.PlaybackMode.InBackground)
+                        }
                     }
                 }
-            }
-        } else {
-            if (sonicHitbox.vy == 0) {
-                music.play(music.createSoundEffect(WaveShape.Noise, 1479, 3100, 255, 0, 200, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
-                if (sonicSuperForm) {
-                    SpindashMultiplier = SpindashMultiplier * 2.5
-                } else {
-                    SpindashMultiplier = SpindashMultiplier * 1.5
-                    if (SpindashMultiplier > 15) {
-                        SpindashMultiplier = 15
+            } else {
+                if (sonicHitbox.vy == 0) {
+                    music.play(music.createSoundEffect(WaveShape.Noise, 1479, 3100, 255, 0, 200, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
+                    if (sonicSuperForm) {
+                        SpindashMultiplier = SpindashMultiplier * 2.5
+                    } else {
+                        SpindashMultiplier = SpindashMultiplier * 1.5
+                        if (SpindashMultiplier > 15) {
+                            SpindashMultiplier = 15
+                        }
                     }
                 }
             }
@@ -303,46 +292,50 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.DropRing, function (sprite, othe
     sprites.destroy(otherSprite)
 })
 controller.down.onEvent(ControllerButtonEvent.Released, function () {
-    if (Math.abs(sonicHitbox.vx) < 10 && Math.abs(sonicHitbox.vx) >= 0 && SpindashMultiplier > 1) {
-        sonicHitbox.vx = SpindashMultiplier * (Direction * 100)
-        SpindashMultiplier = 1
-        Rolling = true
-        music.play(music.createSoundEffect(WaveShape.Noise, 2388, 5000, 255, 0, 1000, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
+    if (!(titleScreen)) {
+        if (Math.abs(sonicHitbox.vx) < 10 && Math.abs(sonicHitbox.vx) >= 0 && SpindashMultiplier > 1) {
+            sonicHitbox.vx = SpindashMultiplier * (Direction * 100)
+            SpindashMultiplier = 1
+            Rolling = true
+            music.play(music.createSoundEffect(WaveShape.Noise, 2388, 5000, 255, 0, 1000, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
+        }
     }
 })
 controller.left.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (PlayerControl && sonicSuperForm) {
-        boomSprite = sprites.create(img`
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            `, SpriteKind.animOverlay)
-        boomSprite.setPosition(sonicHitbox.x, sonicHitbox.y + 4)
-        if (sonicHitbox.vx <= 200) {
-            scene.cameraShake(6, 100)
-            animation.runImageAnimation(
-            boomSprite,
-            createFlipped(assets.animation`sonicBoom`),
-            50,
-            false
-            )
+    if (!(titleScreen)) {
+        if (PlayerControl && sonicSuperForm) {
+            boomSprite = sprites.create(img`
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                `, SpriteKind.animOverlay)
+            boomSprite.setPosition(sonicHitbox.x, sonicHitbox.y + 4)
+            if (sonicHitbox.vx <= 200) {
+                scene.cameraShake(6, 100)
+                animation.runImageAnimation(
+                boomSprite,
+                createFlipped(assets.animation`sonicBoom`),
+                50,
+                false
+                )
+            }
+            timer.after(assets.animation`sonicBoom`.length * 50, function () {
+                sprites.destroy(boomSprite)
+            })
         }
-        timer.after(assets.animation`sonicBoom`.length * 50, function () {
-            sprites.destroy(boomSprite)
-        })
     }
 })
 function sonicStateMachine () {
@@ -453,6 +446,100 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.ItemBox, function (sprite, other
         info.changeScoreBy(10)
     }
 })
+function play () {
+    titleScreen = false
+    alpha = 0.2
+    gamma = 0.4
+    sonicHitbox = sprites.create(assets.image`Sonic Standhitbox`, SpriteKind.Player)
+    sonicOverlay = sprites.create(assets.image`Sonic Stand`, SpriteKind.animOverlay)
+    characterAnimations.setCharacterState(sonicHitbox, characterAnimations.rule(Predicate.NotMoving, Predicate.FacingRight))
+    scene.setBackgroundImage(assets.image`BG`)
+    tiles.setCurrentTilemap(tilemap`level1`)
+    sonicHitbox.ay = 1250
+    sonicHitbox.z = 0
+    scene.setBackgroundColor(7)
+    tiles.placeOnTile(sonicHitbox, tiles.getTileLocation(1, 51))
+    characterAnimations.setCharacterAnimationsEnabled(sonicHitbox, true)
+    Hurt = false
+    PlayerControl = true
+    StateMachine()
+    spriteutils.setConsoleOverlay(false)
+    GrabberList = []
+    HandleList = []
+    for (let RingBoxes of tiles.getTilesByType(assets.tile`myTile2`)) {
+        RingBox = sprites.create(assets.image`blank 16-16`, SpriteKind.ItemBox)
+        animation.runImageAnimation(
+        RingBox,
+        assets.animation`RingBox`,
+        50,
+        true
+        )
+        tiles.placeOnTile(RingBox, RingBoxes)
+        tiles.setTileAt(RingBoxes, assets.tile`myTile5`)
+        RingBox.z = -10
+    }
+    for (let SlopeRightPlaces of tiles.getTilesByType(assets.tile`myTile`)) {
+        slopeSprite = sprites.create(assets.image`SlopeUpRight`, SpriteKind.Slope)
+        tiles.placeOnTile(slopeSprite, SlopeRightPlaces)
+        tiles.setTileAt(SlopeRightPlaces, assets.tile`transparency16`)
+        slopeSprite = sprites.create(assets.image`SlopeTop`, SpriteKind.Slope)
+        tiles.placeOnTile(slopeSprite, tiles.getTileLocation(SlopeRightPlaces.column + 1, SlopeRightPlaces.row))
+        if (!(slopeSprite.tileKindAt(TileDirection.Center, assets.tile`transparency16`) || slopeSprite.tileKindAt(TileDirection.Center, assets.tile`myTile1`))) {
+            sprites.destroy(slopeSprite)
+        }
+    }
+    for (let SlopeLeftPlaces of tiles.getTilesByType(assets.tile`myTile6`)) {
+        slopeSprite = sprites.create(assets.image`SlopeUpLeft`, SpriteKind.Slope)
+        tiles.placeOnTile(slopeSprite, SlopeLeftPlaces)
+        tiles.setTileAt(SlopeLeftPlaces, assets.tile`transparency16`)
+        slopeSprite = sprites.create(assets.image`SlopeTop`, SpriteKind.Slope)
+        tiles.placeOnTile(slopeSprite, tiles.getTileLocation(SlopeLeftPlaces.column - 1, SlopeLeftPlaces.row))
+        if (!(slopeSprite.tileKindAt(TileDirection.Center, assets.tile`transparency16`) || slopeSprite.tileKindAt(TileDirection.Center, assets.tile`myTile1`))) {
+            sprites.destroy(slopeSprite)
+        }
+    }
+    for (let VineSwings of tiles.getTilesByType(assets.tile`myTile22`)) {
+        InitVine(VineSwings.column * 16, VineSwings.row * 16, VineSwings)
+        tiles.setTileAt(VineSwings, assets.tile`transparency16`)
+    }
+    for (let LeftFacingYellowSprings of tiles.getTilesByType(assets.tile`myTile19`)) {
+        Springs = sprites.create(assets.image`YSpringL`, SpriteKind.YellowLeftSpring)
+        tiles.placeOnTile(Springs, LeftFacingYellowSprings)
+        tiles.setTileAt(LeftFacingYellowSprings, assets.tile`myTile5`)
+    }
+    for (let ringPlaces of tiles.getTilesByType(assets.tile`myTile24`)) {
+        rings = sprites.create(assets.image`blank 16-16`, SpriteKind.placeRing)
+        tiles.placeOnTile(rings, ringPlaces)
+        if (tiles.tileAtLocationEquals(tiles.getTileLocation(ringPlaces.column, ringPlaces.row + 1), assets.tile`myTile3`) || tiles.tileAtLocationEquals(tiles.getTileLocation(ringPlaces.column, ringPlaces.row + 1), assets.tile`myTile4`)) {
+            tiles.setTileAt(ringPlaces, assets.tile`myTile5`)
+        } else {
+            tiles.setTileAt(ringPlaces, assets.tile`transparency16`)
+        }
+        animation.runImageAnimation(
+        rings,
+        assets.animation`ringAnimation`,
+        75,
+        true
+        )
+        rings.x += 4
+        rings.y += 4
+    }
+    for (let overlayGhost of sprites.allOfKind(SpriteKind.animOverlay)) {
+        overlayGhost.setFlag(SpriteFlag.Ghost, true)
+    }
+    sonicHitbox.setFlag(SpriteFlag.Invisible, true)
+    sonicHitbox.setFlag(SpriteFlag.ShowPhysics, true)
+    music.play(music.createSong(assets.song`Sky-High Isle Act 1`), music.PlaybackMode.LoopingInBackground)
+    scroller.setBackgroundScrollOffset(0, -145)
+    scroller.setCameraScrollingMultipliers(0.35, 0.2)
+    scroller.scrollBackgroundWithCamera(scroller.CameraScrollMode.BothDirections)
+    waterfallColor = color.parseColorString("#4542FF")
+    Camera()
+    game.stats = true
+timer.after(500, function () {
+    	
+    })
+}
 function SetHandlePosition (CenterX: number, CenterY: number, Handle: Sprite) {
     sprites.setDataNumber(Handle, "X", CenterX + Radius * Math.cos(BallCurrentRadi))
     sprites.setDataNumber(Handle, "Y", CenterY + Radius * Math.sin(BallCurrentRadi))
@@ -465,38 +552,40 @@ function SetHandlePosition (CenterX: number, CenterY: number, Handle: Sprite) {
     BallCurrentRadi += BallVelocity
 }
 controller.right.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (PlayerControl && sonicSuperForm) {
-        boomSprite = sprites.create(img`
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            . . . . . . . . . . . . . . . . 
-            `, SpriteKind.animOverlay)
-        boomSprite.setPosition(sonicHitbox.x, sonicHitbox.y + 4)
-        if (sonicHitbox.vx >= -200) {
-            scene.cameraShake(6, 100)
-            animation.runImageAnimation(
-            boomSprite,
-            assets.animation`sonicBoom`,
-            50,
-            false
-            )
+    if (!(titleScreen)) {
+        if (PlayerControl && sonicSuperForm) {
+            boomSprite = sprites.create(img`
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                . . . . . . . . . . . . . . . . 
+                `, SpriteKind.animOverlay)
+            boomSprite.setPosition(sonicHitbox.x, sonicHitbox.y + 4)
+            if (sonicHitbox.vx >= -200) {
+                scene.cameraShake(6, 100)
+                animation.runImageAnimation(
+                boomSprite,
+                assets.animation`sonicBoom`,
+                50,
+                false
+                )
+            }
+            timer.after(assets.animation`sonicBoom`.length * 50, function () {
+                sprites.destroy(boomSprite)
+            })
         }
-        timer.after(assets.animation`sonicBoom`.length * 50, function () {
-            sprites.destroy(boomSprite)
-        })
     }
 })
 function superForm () {
@@ -599,9 +688,11 @@ spriteutils.createRenderable(0, function (screen2) {
     }
 })
 controller.down.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (sonicHitbox.vy == 0 && Math.abs(sonicHitbox.vx) > 19) {
-        Rolling = true
-        music.play(music.createSoundEffect(WaveShape.Noise, 2388, 5000, 255, 0, 1000, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
+    if (!(titleScreen)) {
+        if (sonicHitbox.vy == 0 && Math.abs(sonicHitbox.vx) > 19) {
+            Rolling = true
+            music.play(music.createSoundEffect(WaveShape.Noise, 2388, 5000, 255, 0, 1000, SoundExpressionEffect.None, InterpolationCurve.Logarithmic), music.PlaybackMode.InBackground)
+        }
     }
 })
 controller.menu.onEvent(ControllerButtonEvent.Pressed, function () {
@@ -734,18 +825,30 @@ let superFlash = 0
 let BallVelocity = 0
 let BallCurrentRadi = 0
 let Radius = 0
+let waterfallColor = 0
+let rings: Sprite = null
+let Springs: Sprite = null
+let slopeSprite: Sprite = null
+let RingBox: Sprite = null
+let HandleList: Sprite[] = []
+let GrabberList: tiles.Location[] = []
 let sparkles: Sprite = null
 let tempSonicState = 0
 let boomSprite: Sprite = null
 let InstaShield: Sprite = null
 let jumping = false
 let InstaUp = false
+let Hurt = false
+let alpha = 0
 let CurrentCameraX = 0
+let gamma = 0
 let CurrentCameraY = 0
+let sonicHitbox: Sprite = null
 let CameraTargetX = 0
+let PlayerControl = false
 let tempImage: Image = null
 let tempList: Image[] = []
-let skidLeft: Image[] = []
+let sonicOverlay: Sprite = null
 let superSprintLeft: Image[] = []
 let superCrouchLeft: Image[] = []
 let superLookUpLeft: Image[] = []
@@ -757,316 +860,254 @@ let crouchLeft: Image[] = []
 let runLeft: Image[] = []
 let walkLeft: Image[] = []
 let idleLeft: Image[] = []
-let PlayerControl = false
-let Hurt = false
-let rings: Sprite = null
-let Springs: Sprite = null
-let slopeSprite: Sprite = null
-let RingBox: Sprite = null
-let HandleList: Sprite[] = []
-let GrabberList: tiles.Location[] = []
+let titleScreen = false
 let SpindashMultiplier = 0
 let Direction = 0
 let Rolling = false
 let levelNumber = 0
-let sonicOverlay: Sprite = null
-let sonicHitbox: Sprite = null
-let gamma = 0
-let alpha = 0
 let transforming = false
 let sonicSuperForm = false
 let cameraPlusY = 0
+namespace userconfig {
+    export const ARCADE_SCREEN_WIDTH = 240
+    export const ARCADE_SCREEN_HEIGHT = 168
+}
 let BossStart = false
 let BossPattern = 0
 cameraPlusY = 0
 sonicSuperForm = false
 transforming = false
-namespace userconfig {
-    export const ARCADE_SCREEN_WIDTH = 240
-    export const ARCADE_SCREEN_HEIGHT = 168
-}
-alpha = 0.2
-gamma = 0.4
-sonicHitbox = sprites.create(assets.image`Sonic Standhitbox`, SpriteKind.Player)
-sonicOverlay = sprites.create(assets.image`Sonic Stand`, SpriteKind.animOverlay)
-characterAnimations.setCharacterState(sonicHitbox, characterAnimations.rule(Predicate.NotMoving, Predicate.FacingRight))
-scene.setBackgroundImage(assets.image`BG`)
-tiles.setCurrentTilemap(tilemap`level1`)
-sonicHitbox.ay = 1250
-sonicHitbox.z = 0
 levelNumber = 1
 Rolling = false
 Direction = 1
 SpindashMultiplier = 1
-scene.setBackgroundColor(7)
-tiles.placeOnTile(sonicHitbox, tiles.getTileLocation(1, 51))
-characterAnimations.setCharacterAnimationsEnabled(sonicHitbox, true)
-StateMachine()
-spriteutils.setConsoleOverlay(false)
-GrabberList = []
-HandleList = []
-for (let RingBoxes of tiles.getTilesByType(assets.tile`myTile2`)) {
-    RingBox = sprites.create(assets.image`blank 16-16`, SpriteKind.ItemBox)
-    animation.runImageAnimation(
-    RingBox,
-    assets.animation`RingBox`,
-    50,
-    true
-    )
-    tiles.placeOnTile(RingBox, RingBoxes)
-    tiles.setTileAt(RingBoxes, assets.tile`myTile5`)
-    RingBox.z = -10
-}
-for (let SlopeRightPlaces of tiles.getTilesByType(assets.tile`myTile`)) {
-    slopeSprite = sprites.create(assets.image`SlopeUpRight`, SpriteKind.Slope)
-    tiles.placeOnTile(slopeSprite, SlopeRightPlaces)
-    tiles.setTileAt(SlopeRightPlaces, assets.tile`transparency16`)
-    slopeSprite = sprites.create(assets.image`SlopeTop`, SpriteKind.Slope)
-    tiles.placeOnTile(slopeSprite, tiles.getTileLocation(SlopeRightPlaces.column + 1, SlopeRightPlaces.row))
-    if (!(slopeSprite.tileKindAt(TileDirection.Center, assets.tile`transparency16`) || slopeSprite.tileKindAt(TileDirection.Center, assets.tile`myTile1`))) {
-        sprites.destroy(slopeSprite)
-    }
-}
-for (let SlopeLeftPlaces of tiles.getTilesByType(assets.tile`myTile6`)) {
-    slopeSprite = sprites.create(assets.image`SlopeUpLeft`, SpriteKind.Slope)
-    tiles.placeOnTile(slopeSprite, SlopeLeftPlaces)
-    tiles.setTileAt(SlopeLeftPlaces, assets.tile`transparency16`)
-    slopeSprite = sprites.create(assets.image`SlopeTop`, SpriteKind.Slope)
-    tiles.placeOnTile(slopeSprite, tiles.getTileLocation(SlopeLeftPlaces.column - 1, SlopeLeftPlaces.row))
-    if (!(slopeSprite.tileKindAt(TileDirection.Center, assets.tile`transparency16`) || slopeSprite.tileKindAt(TileDirection.Center, assets.tile`myTile1`))) {
-        sprites.destroy(slopeSprite)
-    }
-}
-for (let VineSwings of tiles.getTilesByType(assets.tile`myTile22`)) {
-    InitVine(VineSwings.column * 16, VineSwings.row * 16, VineSwings)
-    tiles.setTileAt(VineSwings, assets.tile`transparency16`)
-}
-for (let LeftFacingYellowSprings of tiles.getTilesByType(assets.tile`myTile19`)) {
-    Springs = sprites.create(assets.image`YSpringL`, SpriteKind.YellowLeftSpring)
-    tiles.placeOnTile(Springs, LeftFacingYellowSprings)
-    tiles.setTileAt(LeftFacingYellowSprings, assets.tile`myTile5`)
-}
-for (let ringPlaces of tiles.getTilesByType(assets.tile`myTile24`)) {
-    rings = sprites.create(assets.image`blank 16-16`, SpriteKind.placeRing)
-    tiles.placeOnTile(rings, ringPlaces)
-    if (tiles.tileAtLocationEquals(tiles.getTileLocation(ringPlaces.column, ringPlaces.row + 1), assets.tile`myTile3`) || tiles.tileAtLocationEquals(tiles.getTileLocation(ringPlaces.column, ringPlaces.row + 1), assets.tile`myTile4`)) {
-        tiles.setTileAt(ringPlaces, assets.tile`myTile5`)
-    } else {
-        tiles.setTileAt(ringPlaces, assets.tile`transparency16`)
-    }
-    animation.runImageAnimation(
-    rings,
-    assets.animation`ringAnimation`,
-    75,
-    true
-    )
-    rings.x += 4
-    rings.y += 4
-}
-for (let overlayGhost of sprites.allOfKind(SpriteKind.animOverlay)) {
-    overlayGhost.setFlag(SpriteFlag.Ghost, true)
-}
-sonicHitbox.setFlag(SpriteFlag.Invisible, true)
-sonicHitbox.setFlag(SpriteFlag.ShowPhysics, true)
-Hurt = false
-PlayerControl = true
 let BossHealth = 8
-music.play(music.createSong(assets.song`Sky-High Isle Act 1`), music.PlaybackMode.LoopingInBackground)
-scroller.setCameraScrollingMultipliers(0.35, 0.2)
-scroller.scrollBackgroundWithCamera(scroller.CameraScrollMode.BothDirections)
+titleScreen = true
+let introSega = sprites.create(assets.image`VineImage`, SpriteKind.animOverlay)
 scroller.setBackgroundScrollOffset(0, 0)
-let waterfallColor = color.parseColorString("#4542FF")
-Camera()
-game.stats = true
+animation.runImageAnimation(
+introSega,
+assets.animation`SEGA`,
+100,
+false
+)
+introSega.setPosition(scene.cameraProperty(CameraProperty.X) - 120, scene.cameraProperty(CameraProperty.Y) - 54)
+timer.after(assets.animation`SEGA`.length * 100, function () {
+    music.play(music.createSong(assets.song`segaSong`), music.PlaybackMode.UntilDone)
+    music.play(music.createSong(assets.song`titleScreen`), music.PlaybackMode.InBackground)
+    music.play(music.createSoundEffect(
+    WaveShape.Noise,
+    17010,
+    27010,
+    255,
+    0,
+    500,
+    SoundExpressionEffect.None,
+    InterpolationCurve.Logarithmic
+    ), music.PlaybackMode.InBackground)
+    animation.runImageAnimation(
+    introSega,
+    assets.animation`titleTransition`,
+    50,
+    false
+    )
+})
 game.onUpdate(function () {
-    if (PlayerControl && !(transforming)) {
-        if (Rolling == false) {
-            if (!(sonicSuperForm)) {
-                if (controller.right.isPressed()) {
-                    Direction = 1
-                    sonicHitbox.vx += 5
-                } else if (controller.left.isPressed()) {
-                    Direction = -1
-                    sonicHitbox.vx += -5
+    if (!(titleScreen)) {
+        if (PlayerControl && !(transforming)) {
+            if (Rolling == false) {
+                if (!(sonicSuperForm)) {
+                    if (controller.right.isPressed()) {
+                        Direction = 1
+                        sonicHitbox.vx += 5
+                    } else if (controller.left.isPressed()) {
+                        Direction = -1
+                        sonicHitbox.vx += -5
+                    } else {
+                        sonicHitbox.vx += sonicHitbox.vx * -0.1
+                    }
+                    if (controller.right.isPressed() && sonicHitbox.vx < 0) {
+                        sonicHitbox.vx += 10
+                    } else if (controller.left.isPressed() && sonicHitbox.vx > 0) {
+                        sonicHitbox.vx += -10
+                    }
+                    if (sonicHitbox.vx > 250) {
+                        sonicHitbox.vx = 250
+                    } else if (sonicHitbox.vx < -250) {
+                        sonicHitbox.vx = -250
+                    }
                 } else {
-                    sonicHitbox.vx += sonicHitbox.vx * -0.1
-                }
-                if (controller.right.isPressed() && sonicHitbox.vx < 0) {
-                    sonicHitbox.vx += 10
-                } else if (controller.left.isPressed() && sonicHitbox.vx > 0) {
-                    sonicHitbox.vx += -10
-                }
-                if (sonicHitbox.vx > 250) {
-                    sonicHitbox.vx = 250
-                } else if (sonicHitbox.vx < -250) {
-                    sonicHitbox.vx = -250
+                    if (controller.right.isPressed()) {
+                        sonicHitbox.vx = 400
+                        Direction = 1
+                    } else if (controller.left.isPressed()) {
+                        sonicHitbox.vx = -400
+                        Direction = -1
+                    } else {
+                        sonicHitbox.vx += sonicHitbox.vx * -0.5
+                    }
                 }
             } else {
-                if (controller.right.isPressed()) {
-                    sonicHitbox.vx = 400
-                    Direction = 1
-                } else if (controller.left.isPressed()) {
-                    sonicHitbox.vx = -400
-                    Direction = -1
-                } else {
-                    sonicHitbox.vx += sonicHitbox.vx * -0.5
+                sonicHitbox.vx += sonicHitbox.vx * -0.02
+            }
+            characterAnimations.setCharacterState(sonicOverlay, sonicStateMachine())
+            if (Math.abs(sonicHitbox.vx) < 20) {
+                Rolling = false
+            }
+            if (sonicHitbox.vy != 0) {
+                SpindashMultiplier = 1
+            }
+            if (sonicHitbox.vy == 0) {
+                jumping = false
+            }
+            if (SpindashMultiplier > 1) {
+                Rolling = true
+                if (Direction == 1) {
+                    characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.MovingRight, Predicate.FacingDown))
+                } else if (Direction == -1) {
+                    characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.MovingLeft, Predicate.FacingDown))
                 }
             }
-        } else {
-            sonicHitbox.vx += sonicHitbox.vx * -0.02
-        }
-        characterAnimations.setCharacterState(sonicOverlay, sonicStateMachine())
-        if (Math.abs(sonicHitbox.vx) < 20) {
-            Rolling = false
-        }
-        if (sonicHitbox.vy != 0) {
-            SpindashMultiplier = 1
-        }
-        if (sonicHitbox.vy == 0) {
-            jumping = false
-        }
-        if (SpindashMultiplier > 1) {
-            Rolling = true
-            if (Direction == 1) {
-                characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.MovingRight, Predicate.FacingDown))
-            } else if (Direction == -1) {
-                characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.MovingLeft, Predicate.FacingDown))
+            if (!(Math.abs(sonicHitbox.vx) < 10 && Math.abs(sonicHitbox.vx) >= 0) || controller.anyButton.isPressed() || sonicHitbox.vy != 0) {
+                WaitTimer = 0
+            } else {
+                WaitTimer += 1
+                if (WaitTimer > 240) {
+                    WaitTimer = 240
+                    if (!(sonicSuperForm)) {
+                        if (Direction == 1) {
+                            characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.FacingRight, Predicate.FacingUp))
+                        } else if (Direction == -1) {
+                            characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.FacingLeft, Predicate.FacingUp))
+                        }
+                    }
+                }
+            }
+            sonicOverlay.z = sonicHitbox.z
+            if (sonicHitbox.tilemapLocation().column > 22) {
+                if (true) {
+                    sonicHitbox.z = -10
+                }
+                Camera()
+            } else {
+                sonicHitbox.z = 0
+                CurrentCameraY = sonicHitbox.y
+                scene.centerCameraAt(sonicHitbox.x, 800)
             }
         }
-        if (!(Math.abs(sonicHitbox.vx) < 10 && Math.abs(sonicHitbox.vx) >= 0) || controller.anyButton.isPressed() || sonicHitbox.vy != 0) {
-            WaitTimer = 0
+        for (let InstaPostion of sprites.allOfKind(SpriteKind.Attack)) {
+            InstaPostion.setPosition(sonicHitbox.x, sonicHitbox.y + 7)
+            InstaPostion.z = sonicHitbox.z
+        }
+        sonicHitbox.ay = 1250
+        PlayerControl = true
+        if (transforming) {
+            sonicHitbox.ay = 0
         } else {
-            WaitTimer += 1
-            if (WaitTimer > 240) {
-                WaitTimer = 240
-                if (!(sonicSuperForm)) {
+            for (let slopeSprite2 of sprites.allOfKind(SpriteKind.Slope)) {
+                if (sonicHitbox.overlapsWith(slopeSprite2)) {
+                    sonicHitbox.ay = 0
+                    sonicHitbox.vy = 0
+                    jumping = false
+                    sonicHitbox.y += Math.abs(sonicHitbox.vx) / -50 - 0.25
+                    break;
+                }
+            }
+            for (let GrabVines2 of sprites.allOfKind(SpriteKind.Grab)) {
+                if (sonicHitbox.overlapsWith(GrabVines2)) {
+                    PlayerControl = false
+                    animation.stopAnimation(animation.AnimationTypes.All, sonicOverlay)
                     if (Direction == 1) {
-                        characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.FacingRight, Predicate.FacingUp))
+                        animation.runImageAnimation(
+                        sonicOverlay,
+                        assets.animation`SHangR`,
+                        200,
+                        false
+                        )
                     } else if (Direction == -1) {
-                        characterAnimations.setCharacterState(sonicOverlay, characterAnimations.rule(Predicate.FacingLeft, Predicate.FacingUp))
+                        animation.runImageAnimation(
+                        sonicOverlay,
+                        assets.animation`SHangL`,
+                        200,
+                        false
+                        )
+                    }
+                    sonicHitbox.ay = 0
+                    sonicHitbox.vx = 0
+                    sonicHitbox.vy = 0
+                    sonicHitbox.setPosition(GrabVines2.x, GrabVines2.y)
+                    Camera()
+                    characterAnimations.clearCharacterState(sonicOverlay)
+                    Direction = Math.abs(BallVelocity) / BallVelocity * -1
+                    if (controller.A.isPressed()) {
+                        sonicHitbox.ay = 1250
+                        PlayerControl = true
+                        sonicHitbox.vy = -300
+                        sonicHitbox.vx = Direction * 200
+                        GrabVines2.setKind(SpriteKind.vineInval)
+                        animation.stopAnimation(animation.AnimationTypes.All, sonicOverlay)
+                        timer.after(500, function () {
+                            GrabVines2.setKind(SpriteKind.Grab)
+                        })
                     }
                 }
             }
         }
-        sonicOverlay.z = sonicHitbox.z
-        if (sonicHitbox.tilemapLocation().column > 22) {
-            if (true) {
-                sonicHitbox.z = -10
-            }
-            Camera()
-        } else {
-            sonicHitbox.z = 0
-            CurrentCameraY = sonicHitbox.y
-            scene.centerCameraAt(sonicHitbox.x, 800)
+        if (sonicOverlay) {
+            sonicOverlay.setPosition(sonicHitbox.x, sonicHitbox.y)
         }
-    }
-    for (let InstaPostion of sprites.allOfKind(SpriteKind.Attack)) {
-        InstaPostion.setPosition(sonicHitbox.x, sonicHitbox.y + 7)
-        InstaPostion.z = sonicHitbox.z
-    }
-    sonicHitbox.ay = 1250
-    PlayerControl = true
-    if (transforming) {
-        sonicHitbox.ay = 0
-    } else {
-        for (let slopeSprite2 of sprites.allOfKind(SpriteKind.Slope)) {
-            if (sonicHitbox.overlapsWith(slopeSprite2)) {
-                sonicHitbox.ay = 0
-                sonicHitbox.vy = 0
-                jumping = false
-                sonicHitbox.y += Math.abs(sonicHitbox.vx) / -50 - 0.25
-                break;
-            }
-        }
-        for (let GrabVines2 of sprites.allOfKind(SpriteKind.Grab)) {
-            if (sonicHitbox.overlapsWith(GrabVines2)) {
-                PlayerControl = false
-                characterAnimations.clearCharacterState(sonicOverlay)
-                if (Direction == 1) {
-                    animation.runImageAnimation(
-                    sonicOverlay,
-                    assets.animation`SHangR`,
-                    200,
-                    false
-                    )
-                } else if (Direction == -1) {
-                    animation.runImageAnimation(
-                    sonicOverlay,
-                    assets.animation`SHangL`,
-                    200,
-                    false
-                    )
-                }
-                sonicHitbox.ay = 0
-                sonicHitbox.vx = 0
-                sonicHitbox.vy = 0
-                sonicHitbox.setPosition(GrabVines2.x, GrabVines2.y)
-                Camera()
-                Direction = Math.abs(BallVelocity) / BallVelocity * -1
-                if (controller.A.isPressed()) {
-                    sonicHitbox.ay = 1250
-                    PlayerControl = true
-                    sonicHitbox.vy = -300
-                    sonicHitbox.vx = Direction * 200
-                    GrabVines2.setKind(SpriteKind.vineInval)
-                    animation.stopAnimation(animation.AnimationTypes.All, sonicOverlay)
-                    timer.after(500, function () {
-                        GrabVines2.setKind(SpriteKind.Grab)
-                    })
-                }
-            }
-        }
-    }
-    if (sonicOverlay) {
-        sonicOverlay.setPosition(sonicHitbox.x, sonicHitbox.y)
     }
 })
 game.onUpdateInterval(500, function () {
-    if (levelNumber == 1) {
-        if (waterfallColor == color.parseColorString("#5A67FF")) {
-            waterfallColor = color.parseColorString("#4542FF")
-        } else if (waterfallColor == color.parseColorString("#4542FF")) {
-            waterfallColor = color.parseColorString("#5967FF")
-        } else if (waterfallColor == color.parseColorString("#5967FF")) {
-            waterfallColor = color.parseColorString("#6987FF")
-        } else if (waterfallColor == color.parseColorString("#6987FF")) {
-            waterfallColor = color.parseColorString("#5A67FF")
+    if (!(titleScreen)) {
+        if (levelNumber == 1) {
+            if (waterfallColor == color.parseColorString("#5A67FF")) {
+                waterfallColor = color.parseColorString("#4542FF")
+            } else if (waterfallColor == color.parseColorString("#4542FF")) {
+                waterfallColor = color.parseColorString("#5967FF")
+            } else if (waterfallColor == color.parseColorString("#5967FF")) {
+                waterfallColor = color.parseColorString("#6987FF")
+            } else if (waterfallColor == color.parseColorString("#6987FF")) {
+                waterfallColor = color.parseColorString("#5A67FF")
+            }
+            color.setColor(9, waterfallColor)
         }
-        color.setColor(9, waterfallColor)
     }
 })
 game.onUpdateInterval(200, function () {
-    if (sonicSuperForm) {
-        if (superFlash == color.parseColorString("#fcfc91")) {
-            superFlash = color.parseColorString("#fcfc00")
-            superFlashsecond = color.parseColorString("#b4b400")
-        } else if (superFlash == color.parseColorString("#fcfc00")) {
-            superFlash = color.parseColorString("#fcfc90")
-            superFlashsecond = color.parseColorString("#cccc00")
-        } else if (superFlash == color.parseColorString("#fcfc90")) {
-            superFlash = color.parseColorString("#ffffff")
-            superFlashsecond = color.parseColorString("#fcfc00")
-        } else if (superFlash == color.parseColorString("#ffffff")) {
-            superFlash = color.parseColorString("#fcfc91")
-            superFlashsecond = color.parseColorString("#cccc00")
-        }
-        secondCounter += 1
-        color.setColor(6, superFlash)
-        color.setColor(8, superFlashsecond)
-        if (secondCounter == 5) {
-            secondCounter = 0
-            info.changeScoreBy(-1)
-            if (info.score() < 1) {
-                sonicSuperForm = false
-                info.setScore(0)
-                music.stopAllSounds()
-                if (levelNumber == 1) {
-                    music.play(music.createSong(assets.song`Sky-High Isle Act 1`), music.PlaybackMode.LoopingInBackground)
+    if (!(titleScreen)) {
+        if (sonicSuperForm) {
+            if (superFlash == color.parseColorString("#fcfc91")) {
+                superFlash = color.parseColorString("#fcfc00")
+                superFlashsecond = color.parseColorString("#b4b400")
+            } else if (superFlash == color.parseColorString("#fcfc00")) {
+                superFlash = color.parseColorString("#fcfc90")
+                superFlashsecond = color.parseColorString("#cccc00")
+            } else if (superFlash == color.parseColorString("#fcfc90")) {
+                superFlash = color.parseColorString("#ffffff")
+                superFlashsecond = color.parseColorString("#fcfc00")
+            } else if (superFlash == color.parseColorString("#ffffff")) {
+                superFlash = color.parseColorString("#fcfc91")
+                superFlashsecond = color.parseColorString("#cccc00")
+            }
+            secondCounter += 1
+            color.setColor(6, superFlash)
+            color.setColor(8, superFlashsecond)
+            if (secondCounter == 5) {
+                secondCounter = 0
+                info.changeScoreBy(-1)
+                if (info.score() < 1) {
+                    sonicSuperForm = false
+                    info.setScore(0)
+                    music.stopAllSounds()
+                    if (levelNumber == 1) {
+                        music.play(music.createSong(assets.song`Sky-High Isle Act 1`), music.PlaybackMode.LoopingInBackground)
+                    }
                 }
             }
+        } else {
+            color.setColor(6, color.parseColorString("#0040FF"))
+            color.setColor(8, color.parseColorString("#00348F"))
         }
-    } else {
-        color.setColor(6, color.parseColorString("#0040FF"))
-        color.setColor(8, color.parseColorString("#00348F"))
     }
 })
