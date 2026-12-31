@@ -894,7 +894,6 @@ false
 introSega.setPosition(scene.cameraProperty(CameraProperty.X) - 120, scene.cameraProperty(CameraProperty.Y) - 54)
 timer.after(assets.animation`SEGA`.length * 100, function () {
     music.play(music.createSong(assets.song`segaSong`), music.PlaybackMode.UntilDone)
-    music.play(music.createSong(assets.song`titleScreen`), music.PlaybackMode.InBackground)
     music.play(music.createSoundEffect(
     WaveShape.Noise,
     17010,
@@ -905,12 +904,18 @@ timer.after(assets.animation`SEGA`.length * 100, function () {
     SoundExpressionEffect.None,
     InterpolationCurve.Logarithmic
     ), music.PlaybackMode.InBackground)
+    scene.setBackgroundImage(assets.image`havenIslandBG`)
     animation.runImageAnimation(
     introSega,
     assets.animation`titleTransition`,
     50,
     false
     )
+    timer.after(assets.animation`titleTransition`.length * 50, function () {
+        sprites.destroy(introSega)
+    })
+    music.play(music.createSong(assets.song`titleScreen`), music.PlaybackMode.UntilDone)
+    play()
 })
 game.onUpdate(function () {
     if (!(titleScreen)) {
